@@ -9,6 +9,8 @@ on:
       - '_includes/**'
       - 'journal*'
       - 'signup-popup.js'
+      - 'signup-popup.html'
+      - 'style.css'
       - '.github/workflows/check-journal.yml'
       - '_tests/**'
 permissions:
