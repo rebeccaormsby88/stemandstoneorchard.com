@@ -409,12 +409,12 @@ h1 { margin: 10px 0 16px; color: white; font-size: clamp(46px, 6vw, 76px); max-w
 .signup-open {overflow:hidden}
 /* The embedded form's contents and styles are hosted by Brevo. */
 .signup-hosted-dialog {padding-top:48px;}
-.signup-form-frame {display:block;width:100%;max-width:540px;height:400px;height:min(400px,calc(100dvh - 160px));min-height:160px;margin:0 auto;border:0;background:white;border-radius:8px;}
+.signup-form-frame {display:block;width:100%;max-width:540px;height:620px;height:min(620px,calc(100dvh - 160px));min-height:160px;margin:0 auto;border:0;background:white;border-radius:8px;}
 .signup-frame-fallback {margin:10px 0 0;text-align:center;font-size:.86rem;line-height:1.4;}
 @media (max-width:580px) {
   .signup-overlay {padding:12px;}
   .signup-hosted-dialog {max-height:calc(100vh - 24px);padding:48px 12px 14px;}
-  .signup-form-frame {height:480px;height:min(480px,calc(100dvh - 145px));}
+  .signup-form-frame {height:700px;height:min(700px,calc(100dvh - 145px));}
 }
 /* Contact page */
 .contact-section {max-width:760px;margin:0 auto;padding:64px 24px 90px}
