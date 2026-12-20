@@ -407,10 +407,15 @@ h1 { margin: 10px 0 16px; color: white; font-size: clamp(46px, 6vw, 76px); max-w
 .signup-close {position:absolute;right:12px;top:7px;z-index:2;border:0;background:transparent;color:var(--forest);font-size:36px;line-height:1;cursor:pointer;padding:5px 12px}
 .signup-dismiss {display:block;margin:10px auto 0;border:0;background:transparent;text-decoration:underline;color:var(--forest);font:inherit;cursor:pointer}
 .signup-open {overflow:hidden}
-.signup-dialog .sib-form {background:transparent !important;padding:0 !important}
-.signup-dialog #sib-container {border:0 !important;background:transparent !important;padding:8px 14px !important}
-.signup-dialog .sib-form-block__button {background:var(--forest) !important}
-.signup-dialog .sib-form-block p {margin:0}
+/* The embedded form's contents and styles are hosted by Brevo. */
+.signup-hosted-dialog {padding-top:48px;}
+.signup-form-frame {display:block;width:100%;max-width:540px;height:620px;height:min(620px,calc(100dvh - 160px));min-height:160px;margin:0 auto;border:0;background:white;border-radius:8px;}
+.signup-frame-fallback {margin:10px 0 0;text-align:center;font-size:.86rem;line-height:1.4;}
+@media (max-width:580px) {
+  .signup-overlay {padding:12px;}
+  .signup-hosted-dialog {max-height:calc(100vh - 24px);padding:48px 12px 14px;}
+  .signup-form-frame {height:700px;height:min(700px,calc(100dvh - 145px));}
+}
 /* Contact page */
 .contact-section {max-width:760px;margin:0 auto;padding:64px 24px 90px}
 .contact-section h1 {font-family:Georgia,serif;color:var(--forest);font-size:clamp(2rem,4vw,3rem);line-height:1.15}
@@ -452,4 +457,3 @@ h1 { margin: 10px 0 16px; color: white; font-size: clamp(46px, 6vw, 76px); max-w
 .contact-result { max-width:650px;margin:24px auto;padding:30px;border:1px solid #b3c8b7;border-radius:12px;background:#f4f8f3;color:#173b28; }
 .contact-result h2 { margin-top:0; }
 .confirmation-fallback {max-width:680px;margin:10vh auto;padding:28px;}
-.signup-dialog #sib-container[hidden] {display:none !important;}
