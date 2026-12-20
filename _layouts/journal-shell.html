@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.summary | default: page.description | default: site.description | strip_html | escape }}">
+  <title>{{ page.title | escape }} | Stem &amp; Stone Orchard</title>
+  {% if page.cover %}<meta property="og:image" content="{{ page.cover | absolute_url }}">{% endif %}
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.summary | default: page.description | default: site.description | strip_html | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/journal-editorial.css' | relative_url }}">
+  <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
+  <link rel="stylesheet" href="{{ '/brevo-form.css' | relative_url }}">
+</head>
+<body class="editorial-journal">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="{{ '/index.html' | relative_url }}" aria-label="Stem and Stone Orchard home"><img src="{{ '/stem-stone-logo.svg' | relative_url }}" alt="Stem &amp; Stone Orchard LLC"></a>
+<nav class="site-nav" aria-label="Primary navigation">
+  <ul class="nav-list">
+    <li><a href="{{ '/index.html' | relative_url }}">Home</a></li>
+    <li><a href="{{ '/about.html' | relative_url }}">About</a></li>
+    <li><a href="{{ '/visit.html' | relative_url }}">Visit</a></li>
+    <li><a href="{{ '/journal.html' | relative_url }}" aria-current="page">Orchard Journal</a></li>
+    <li><a href="{{ '/contact.html' | relative_url }}">Contact Us</a></li>
+  </ul>
+</nav></div></header>
+<main id="main">
+{{ content }}
+</main>
+<footer class="site-footer"><div class="footer-grid"><div class="footer-brand"><img class="footer-logo" src="{{ '/stem-stone-logo.svg' | relative_url }}" alt="Stem &amp; Stone Orchard LLC"></div><div class="footer-contact"><h2>Contact</h2><p><a href="mailto:hello@stemandstoneorchard.com">hello@stemandstoneorchard.com</a></p></div><div class="footer-social">
+        <h2>Follow the harvest</h2>
+        <p><a href="#join-guest-list" data-open-signup>Join our email guest list</a></p>
+
+        <p>
+          <a
+            href="https://www.facebook.com/p/Stem-Stone-Orchard-61586416558936/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Facebook
+          </a>
+          <br>
+          <a
+            href="https://www.instagram.com/stem_and_stone_orchard/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram: @stem_and_stone_orchard
+          </a>
+        </p>
+      </div></div><div class="copyright">© 2026 Stem &amp; Stone Orchard LLC.</div></footer>
+<script src="{{ '/brevo-config.js' | relative_url }}" defer></script>
+<script src="{{ '/signup-popup.js' | relative_url }}" defer></script>
+<script src="{{ '/journal-filters.js' | relative_url }}" defer></script>
+</body>
+</html>

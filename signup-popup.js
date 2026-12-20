@@ -31,7 +31,8 @@
     if (event.shiftKey && document.activeElement === elements[0]) { event.preventDefault(); elements.at(-1).focus(); }
     if (!event.shiftKey && document.activeElement === elements.at(-1)) { event.preventDefault(); elements[0].focus(); }
   });
-  fetch('signup-popup.html').then(response => {
+  // Resolve from the script’s own location so nested article pages work too.
+  fetch(new URL('signup-popup.html', document.currentScript.src)).then(response => {
     if (!response.ok) throw new Error('Signup form template unavailable');
     return response.text();
   }).then(markup => {

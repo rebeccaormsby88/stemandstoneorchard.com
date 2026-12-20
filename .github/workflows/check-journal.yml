@@ -1,0 +1,84 @@
+name: Check Orchard Journal
+on:
+  pull_request:
+    paths:
+      - '_config.yml'
+      - '.pages.yml'
+      - '_posts/**'
+      - '_layouts/**'
+      - '_includes/**'
+      - 'journal*'
+      - 'signup-popup.js'
+      - '.github/workflows/check-journal.yml'
+      - '_tests/**'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+      - name: Install GitHub Pages dependencies
+        run: gem install github-pages -v 232 --no-document
+      - name: Build site without deployment
+        run: jekyll build --strict_front_matter
+        env:
+          JEKYLL_ENV: production
+      - name: Check welcome article and existing assets
+        run: |
+          test -f _site/index.html
+          test -f _site/contact.html
+          test -f _site/journal.html
+          test -f _site/journal/welcome-to-the-journal.html
+          test -f _site/journal-images/orchard-in-bloom.jpg
+          grep -q 'id="welcome-to-the-journal"' _site/journal.html
+          grep -q 'Welcome to the Orchard Journal' _site/journal/welcome-to-the-journal.html
+          grep -q 'data-open-signup' _site/journal/welcome-to-the-journal.html
+          grep -q 'journal-editorial.css' _site/journal.html
+          if grep -q '{{ content }}' _site/journal.html; then exit 1; fi
+      - name: Generate test-only stories and build a fixture site
+        run: |
+          cat > _posts/2026-10-21-journal-test-fixture.md <<'EOF'
+          ---
+          title: Journal test fixture
+          category: Nature & Wildlife
+          cover: /journal-images/orchard-in-bloom.jpg
+          cover_alt: Orchard in bloom
+          summary: Test fixture for the browser checks.
+          published: true
+          ---
+          Test story. This exists only during the test job.
+          EOF
+          cat > _posts/2026-10-22-unpublished-test-fixture.md <<'EOF'
+          ---
+          title: Unpublished test fixture
+          category: Orchard Life
+          published: false
+          ---
+          This must never appear in generated output.
+          EOF
+          jekyll build --strict_front_matter --destination /tmp/orchard-test-build
+          mv /tmp/orchard-test-build _site_test
+          test ! -e _site_test/journal/2026-10-22-unpublished-test-fixture.html
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium --with-deps
+      - name: Test article navigation, filters, signup and mobile layout
+        run: python _tests/journal-browser.py
+      - name: Upload desktop and mobile review images
+        uses: actions/upload-artifact@v4
+        with:
+          name: orchard-journal-screenshots
+          path: review-screenshots/
+          retention-days: 7
+      - name: Upload review build
+        uses: actions/upload-artifact@v4
+        with:
+          name: orchard-journal-review
+          path: _site/
+          retention-days: 7

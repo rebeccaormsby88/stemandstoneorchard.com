@@ -1,0 +1,67 @@
+media:
+  input: journal-images
+  output: /journal-images
+  categories: [image]
+  rename: safe
+settings:
+  content:
+    merge: true
+content:
+  - name: journal
+    label: Orchard Journal
+    type: collection
+    path: _posts
+    filename: '{year}-{month}-{day}-{primary}.md'
+    format: yaml-frontmatter
+    subfolders: false
+    view:
+      primary: title
+      fields: [title, date, category, published]
+      sort: [date, title]
+      search: [title, category]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Article title
+        type: string
+        required: true
+      - name: date
+        label: Publication date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: category
+        label: Category
+        type: select
+        default: Orchard Life
+        required: true
+        options:
+          values: [Orchard Life, Nature & Wildlife, Our Fruit, From the Kitchen, Seasonal Updates]
+      - name: cover
+        label: Cover photograph
+        type: image
+        required: true
+        options:
+          extensions: [jpg, jpeg, png, webp]
+      - name: cover_alt
+        label: Describe the cover photo
+        description: A short description for readers who cannot see the image.
+        type: string
+        required: true
+      - name: summary
+        label: Short description
+        description: A sentence or two for the article card.
+        type: text
+        required: true
+      - name: body
+        label: Your story
+        type: rich-text
+        required: true
+      - name: published
+        label: Publish on the website
+        description: Leave off for unpublished work. Saved files in this public repository are not private.
+        type: boolean
+        default: false
