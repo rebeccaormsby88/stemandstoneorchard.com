@@ -27,14 +27,13 @@ The site uses only the original logo and photographs supplied by Stem & Stone Or
 - In [Pages CMS](https://app.pagescms.org/), sign in with GitHub, authorize only this repository, select the appropriate branch, and open **Orchard Journal**. Create or edit a story, add a cover image and description, pick a category/date, and write in the visual editor.
 - Leave **Publish on the website** off while editing; switch it on and save when ready. The repository is public, so saved drafts are not confidential; keep sensitive drafts outside it. After release, saving a published article on the production branch triggers the existing GitHub Pages build.
 - Review the live article before sharing its link in Brevo. Publishing requires a successful GitHub Pages build as well as CMS authorization.
-- During development use the redesign branch, not `main`. Verify the GitHub Pages source, build, layout, filters, signup and contact flows before merging. Never switch the production Pages source to a test branch.
+- After launch use `main` for journal updates; use a separate feature branch for code changes. Verify the GitHub Pages source, build, layout, filters, signup and contact flows before merging. Never switch the production Pages source to a test branch.
 - Photos uploaded in the editor live in `journal-images/`. The first cover uses the original orchard photograph.
 
-## October 2026: forms and popup fixes
-- The guest-list popup is shared across all pages via `signup-popup.html` and `signup-popup.js`. Do not upload only HTML pages; include these files and `brevo-config.js`/`brevo-form.css`.
-- Footer guest-list links and the journal signup button open the popup in place. The homepage also shows it automatically if not dismissed in the last 30 days.
-- The updated Brevo form is sourced from the supplied October 20 HTML. Its success message stays in the popup when Brevo's embedded script reports success.
+## Guest list and contact forms
+- The guest list popup is shared by all pages via `signup-popup.html` and `signup-popup.js`. It embeds the Brevo-hosted Recipe for the signup form, loading the frame only when the popup opens.
+- Change the form appearance, fields and messages in Brevo. Keep the same published form URL; if you replace the form with a different one, update both the iframe and fallback link in `signup-popup.html`.
+- Footer guest-list links and journal signup buttons open the popup in place. The homepage automatically opens it unless it has been dismissed in the last 30 days. The hosted iframe handles success/confirmation itself; the parent site cannot inspect cross-origin submission, so it does not detect success separately. The close button dismisses the popup, and an alternate direct form link is available.
+- Updates to the Brevo recipe email automation are managed in Brevo. Verify the correct trigger, consent and a real test subscription/recipe email with an authorized test address.
 - Contact Us submits to Formspree using AJAX and shows success on the same page. Marketing opt-in is recorded in Formspree, NOT automatically sent to Brevo.
-- `emailconfirm.html` prevents a missing-page 404 on the production domain, but if Brevo has a redirect configured it can still navigate away from the popup. In Brevo's form settings, select the built-in/in-form success message rather than a custom redirect if you want the message to stay in the popup. If double opt-in is enabled, retain the email confirmation step.
-- Test on an HTTP(S) preview (Netlify), not by double-clicking `index.html`, because the popup template is fetched by JavaScript.
-- Do not merge until the signup submission, confirmation workflow and contact delivery are tested.
+- `emailconfirm.html` remains available for any configured confirmation redirect. Test using the deployed HTTPS website rather than double-clicking `index.html`.
