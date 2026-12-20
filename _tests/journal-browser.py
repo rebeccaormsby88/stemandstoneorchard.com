@@ -18,8 +18,21 @@ try:
         browser = p.chromium.launch()
         for width in (360, 390, 620, 768, 1024, 1440):
             page = browser.new_page(viewport={"width": width, "height": 900})
-            # Prevent external Brevo or other network requests; test just local signup UI.
+            # Stub the exact hosted form URL, and never submit a real form.
             page.route("https://**/*", lambda route: route.abort())
+            page.route("https://1cf3241c.sibforms.com/v2/serve/**", lambda route: route.fulfill(
+                content_type="text/html", body='<html><body><label>Test email<input type="email"></label><button>Join</button></body></html>'))
+            page.goto(base + "/index.html", wait_until="networkidle")
+            page.locator("#orchard-signup").wait_for(state="visible")
+            page.frame_locator("iframe.signup-form-frame").get_by_role("textbox", name="Test email").wait_for()
+            page.get_by_role("button", name="Close signup popup").click()
+            assert not page.locator("#orchard-signup").is_visible()
+            page.reload(wait_until="networkidle")
+            page.locator("#orchard-signup").wait_for(state="attached")
+            assert not page.locator("#orchard-signup").is_visible()
+            page.get_by_role("link", name="Join our email guest list", exact=True).click()
+            assert page.locator("#orchard-signup").is_visible()
+            page.get_by_role("button", name="Close signup popup").click()
             page.goto(base + "/journal.html", wait_until="networkidle")
             real_count = page.locator(".editorial-card").count()
             latest_link = page.locator(".editorial-card h2 a").first.get_attribute("href")
@@ -35,6 +48,14 @@ try:
                 page.locator("#orchard-signup").wait_for(state="attached")
                 page.get_by_role("link", name="Join the guest list", exact=True).click()
                 assert page.locator("#orchard-signup").is_visible()
+                iframe = page.locator("iframe.signup-form-frame")
+                assert iframe.get_attribute("src").startswith("https://1cf3241c.sibforms.com/v2/serve/")
+                page.frame_locator("iframe.signup-form-frame").get_by_role("textbox", name="Test email").wait_for()
+                box = iframe.bounding_box()
+                assert box and box["x"] >= 0 and box["x"] + box["width"] <= width + 1
+                assert box["height"] > 150
+                assert page.get_by_role("link", name="Open the signup form in a new tab").get_attribute("href") == iframe.get_attribute("src")
+                assert page.get_by_role("button", name="Close signup popup").is_visible()
                 page.keyboard.press("Escape")
                 assert not page.locator("#orchard-signup").is_visible()
                 if width in (390, 1440):
