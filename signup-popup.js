@@ -1,8 +1,10 @@
 (function () {
   const key = 'stem-stone-signup-dismissed-until';
-  const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-  let overlay, dialog, priorFocus;
-  function saveDays(days) { try { localStorage.setItem(key, String(Date.now() + days * 86400000)); } catch (_) {} }
+  let overlay, dialog, frame, priorFocus, pendingOpen = false;
+  function expiry() { try { return Number(localStorage.getItem(key)) || 0; } catch (_) { return 0; } }
+  function saveDays(days) {
+    try { localStorage.setItem(key, String(Math.max(expiry(), Date.now() + days * 86400000))); } catch (_) {}
+  }
   function closePopup() {
     if (!overlay) return;
     overlay.hidden = true;
@@ -11,13 +13,15 @@
   }
   function dismiss() { saveDays(30); closePopup(); }
   function openPopup() {
-    if (!overlay) return;
+    if (!overlay) { pendingOpen = true; return; }
+    if (!overlay.hidden) return;
     priorFocus = document.activeElement;
+    // Load the Brevo-hosted form only when a visitor opens the popup.
+    if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
     overlay.hidden = false;
     document.body.classList.add('signup-open');
     dialog.focus();
   }
-  // Footer and journal links always open the form, even after a prior dismissal.
   document.addEventListener('click', function (event) {
     const trigger = event.target.closest('[data-open-signup]');
     if (trigger) { event.preventDefault(); openPopup(); }
@@ -26,36 +30,28 @@
     if (!overlay || overlay.hidden) return;
     if (event.key === 'Escape') { dismiss(); return; }
     if (event.key !== 'Tab') return;
-    const elements = [...dialog.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"])')].filter(el => el.getClientRects().length);
+    const elements = [...dialog.querySelectorAll('button:not([disabled]), a[href], iframe')].filter(el => el.getClientRects().length);
     if (!elements.length) { event.preventDefault(); return; }
-    if (event.shiftKey && document.activeElement === elements[0]) { event.preventDefault(); elements.at(-1).focus(); }
-    if (!event.shiftKey && document.activeElement === elements.at(-1)) { event.preventDefault(); elements[0].focus(); }
+    if (event.shiftKey && (document.activeElement === elements[0] || document.activeElement === dialog)) {
+      event.preventDefault(); elements.at(-1).focus();
+    }
+    if (!event.shiftKey && document.activeElement === elements.at(-1)) {
+      event.preventDefault(); elements[0].focus();
+    }
   });
-  // Resolve from the script’s own location so nested article pages work too.
-  fetch(new URL('signup-popup.html', document.currentScript.src)).then(response => {
+  // Resolve relative to this script so both root and nested article pages work.
+  fetch(new URL('signup-popup.html', document.currentScript.src), { cache: 'no-cache' }).then(response => {
     if (!response.ok) throw new Error('Signup form template unavailable');
     return response.text();
   }).then(markup => {
     document.body.insertAdjacentHTML('beforeend', markup);
     overlay = document.getElementById('orchard-signup');
     dialog = overlay.querySelector('.signup-dialog');
+    frame = dialog.querySelector('.signup-form-frame');
     document.getElementById('signup-close').addEventListener('click', dismiss);
     overlay.addEventListener('click', event => { if (event.target === overlay) dismiss(); });
-    const success = document.getElementById('success-message');
-    if (success) new MutationObserver(() => {
-      if (getComputedStyle(success).display !== 'none') {
-        saveDays(365);
-        // Leave confirmation visible inside the dismissible popup.
-        document.getElementById('sib-container').hidden = true;
-      }
-    }).observe(success, { attributes: true, attributeFilter: ['style','class'] });
-    // Brevo's script must load AFTER the form has been inserted.
-    const script = document.createElement('script');
-    script.src = 'https://sibforms.com/forms/end-form/build/main.js';
-    script.defer = true;
-    document.body.appendChild(script);
-    let expiry = 0;
-    try { expiry = Number(localStorage.getItem(key)) || 0; } catch (_) {}
-    if (document.body.dataset.page === 'home' && Date.now() >= expiry) openPopup();
+    // Brevo manages submission and confirmation within its cross-origin iframe.
+    // The parent website does not infer a successful subscription from iframe navigation.
+    if (pendingOpen || (document.body.dataset.page === 'home' && Date.now() >= expiry())) openPopup();
   }).catch(error => console.error('Could not load orchard signup:', error));
 })();
