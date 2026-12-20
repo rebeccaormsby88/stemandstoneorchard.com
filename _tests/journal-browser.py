@@ -20,11 +20,18 @@ try:
             page = browser.new_page(viewport={"width": width, "height": 900})
             # Prevent external Brevo or other network requests; test just local signup UI.
             page.route("https://**/*", lambda route: route.abort())
-            for path, name in (("/journal.html", "journal"), ("/journal/welcome-to-the-journal.html", "article")):
+            page.goto(base + "/journal.html", wait_until="networkidle")
+            real_count = page.locator(".editorial-card").count()
+            latest_link = page.locator(".editorial-card h2 a").first.get_attribute("href")
+            paths = [("/journal.html", "journal"), ("/journal/welcome-to-the-journal.html", "article")]
+            if latest_link != "/journal/welcome-to-the-journal.html":
+                paths.append((latest_link, "latest-article"))
+            for path, name in paths:
                 page.goto(base + path, wait_until="networkidle")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Horizontal overflow: {width} {path}"
                 assert page.locator("main img").first.evaluate("(img) => img.complete && img.naturalWidth > 0")
-                assert "Welcome to the Orchard Journal" in page.locator("main").inner_text()
+                if name in ("journal", "article"):
+                    assert "Welcome to the Orchard Journal" in page.locator("main").inner_text()
                 page.locator("#orchard-signup").wait_for(state="attached")
                 page.get_by_role("link", name="Join the guest list", exact=True).click()
                 assert page.locator("#orchard-signup").is_visible()
@@ -37,13 +44,14 @@ try:
             page.get_by_role("link", name="Read Welcome to the Orchard Journal").last.click()
             assert page.url.endswith("/journal/welcome-to-the-journal.html")
             page.goto(test_base + "/journal.html", wait_until="networkidle")
-            assert page.locator(".editorial-card:visible").count() == 2
-            assert page.locator(".editorial-card:visible h2").first.inner_text() == "Journal test fixture"
-            page.get_by_role("button", name="Nature & Wildlife").click()
-            assert page.locator(".editorial-card:visible").count() == 1
-            assert page.locator(".editorial-card:visible h2").first.inner_text() == "Journal test fixture"
-            page.get_by_role("button", name="All stories").click()
-            assert page.locator(".editorial-card:visible").count() == 2
+            assert page.locator(".editorial-card:visible").count() == real_count + 1
+            assert page.get_by_role("heading", name="Journal test fixture", exact=True).is_visible()
+            expected_filtered = page.locator('.editorial-card[data-story-category="Nature & Wildlife"]').count()
+            page.get_by_role("button", name="Nature & Wildlife", exact=True).click()
+            assert page.locator(".editorial-card:visible").count() == expected_filtered
+            assert page.get_by_role("heading", name="Journal test fixture", exact=True).is_visible()
+            page.get_by_role("button", name="All stories", exact=True).click()
+            assert page.locator(".editorial-card:visible").count() == real_count + 1
             assert "Unpublished test fixture" not in page.locator("main").inner_text()
             page.close()
         browser.close()
