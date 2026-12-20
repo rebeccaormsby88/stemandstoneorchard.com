@@ -7,7 +7,6 @@ layout: journal-shell
     <p class="story-meta">{{ page.category | escape }}{% unless page.undated %} <span aria-hidden="true">·</span> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>{% endunless %}</p>
     <h1>{{ page.title | escape }}</h1>
     {% if page.summary %}<p class="story-deck">{{ page.summary | escape }}</p>{% endif %}
-    <p class="story-byline">By {{ page.author | default: "Rebecca Ormsby" | escape }}</p>
   </header>
   {% if page.cover %}<figure class="story-cover"><img src="{{ page.cover | relative_url }}" alt="{{ page.cover_alt | escape }}" fetchpriority="high"></figure>{% endif %}
   <div class="story-prose">
