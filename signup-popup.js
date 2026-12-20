@@ -40,7 +40,7 @@
     }
   });
   // Resolve relative to this script so both root and nested article pages work.
-  fetch(new URL('signup-popup.html', document.currentScript.src), { cache: 'no-cache' }).then(response => {
+  fetch(new URL('signup-popup.html?v=hosted-20261220', document.currentScript.src), { cache: 'no-cache' }).then(response => {
     if (!response.ok) throw new Error('Signup form template unavailable');
     return response.text();
   }).then(markup => {

@@ -9,7 +9,7 @@
   <meta property="og:title" content="{{ page.title | escape }}">
   <meta property="og:description" content="{{ page.summary | default: page.description | default: site.description | strip_html | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
-  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}?v=hosted-20261220">
   <link rel="stylesheet" href="{{ '/journal-editorial.css' | relative_url }}">
   <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
   <link rel="stylesheet" href="{{ '/brevo-form.css' | relative_url }}">
@@ -52,7 +52,7 @@
         </p>
       </div></div><div class="copyright">© 2026 Stem &amp; Stone Orchard LLC.</div></footer>
 <script src="{{ '/brevo-config.js' | relative_url }}" defer></script>
-<script src="{{ '/signup-popup.js' | relative_url }}" defer></script>
+<script src="{{ '/signup-popup.js' | relative_url }}?v=hosted-20261220" defer></script>
 <script src="{{ '/journal-filters.js' | relative_url }}" defer></script>
 </body>
 </html>
