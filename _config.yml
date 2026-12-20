@@ -1,0 +1,14 @@
+title: Stem & Stone Orchard
+description: Stories from the orchard on Kiger Island in Corvallis, Oregon
+url: https://stemandstoneorchard.com
+timezone: America/Los_Angeles
+permalink: /journal/:year-:month-:day-:title.html
+markdown: kramdown
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: journal-article
+      published: false
+      author: Rebecca Ormsby

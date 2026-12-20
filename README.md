@@ -20,13 +20,15 @@ The site uses only the original logo and photographs supplied by Stem & Stone Or
 3. Under **Build and deployment**, select **Deploy from a branch**.
 4. Choose the `main` branch and `/ (root)`, then save.
 
-## Orchard Journal (new)
-- `journal.html` is a blog-style page with a permanent navigation link on every page.
-- To publish a new update every two weeks, edit `journal.html`. Find `NEW JOURNAL POSTS`, duplicate the existing `<article class="journal-post" ...> ... </article>` block and paste the copy ABOVE the previous post.
-- Change the article `id` to a unique lowercase hyphenated phrase (example `november-orchard-news`), add the real date in the `journal-date` paragraph, replace the title and body, and update the permalink's `href` to match the new id.
-- Link directly from Brevo emails using `https://stemandstoneorchard.com/journal.html#november-orchard-news` (substitute your actual article id).
-- The welcome post is deliberately undated and does not claim any current fruit availability.
-- The journal sidebar links to the existing Brevo-hosted signup form.
+## Orchard Journal
+- `journal.html` lists published Jekyll posts newest first. The first story is featured, and category filters appear as the journal grows.
+- Each article has its own URL, with a template in `_layouts/journal-article.html`.
+- The existing welcome story has been migrated as an undated article. Its old link, `journal.html#welcome-to-the-journal`, still points to its card.
+- In [Pages CMS](https://app.pagescms.org/), sign in with GitHub, authorize only this repository, select the appropriate branch, and open **Orchard Journal**. Create or edit a story, add a cover image and description, pick a category/date, and write in the visual editor.
+- Leave **Publish on the website** off while editing; switch it on and save when ready. The repository is public, so saved drafts are not confidential; keep sensitive drafts outside it. After release, saving a published article on the production branch triggers the existing GitHub Pages build.
+- Review the live article before sharing its link in Brevo. Publishing requires a successful GitHub Pages build as well as CMS authorization.
+- During development use the redesign branch, not `main`. Verify the GitHub Pages source, build, layout, filters, signup and contact flows before merging. Never switch the production Pages source to a test branch.
+- Photos uploaded in the editor live in `journal-images/`. The first cover uses the original orchard photograph.
 
 ## October 2026: forms and popup fixes
 - The guest-list popup is shared across all pages via `signup-popup.html` and `signup-popup.js`. Do not upload only HTML pages; include these files and `brevo-config.js`/`brevo-form.css`.
